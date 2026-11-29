@@ -1,10 +1,16 @@
 <?php
 require_once '../../config.php';
 require_once '../../auth.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
-    $stmt = $pdo->prepare("DELETE FROM masters WHERE id=?");
-    $stmt->execute([$_POST['id']]);
+require_once '../../csrf.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf_token();
+
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    if ($id) {
+        $stmt = $pdo->prepare('DELETE FROM masters WHERE id = ?');
+        $stmt->execute([$id]);
+    }
 }
-header("Location: index.php");
+header('Location: index.php');
 exit;
-?>
