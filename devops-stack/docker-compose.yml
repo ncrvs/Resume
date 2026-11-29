@@ -1,0 +1,85 @@
+# =============================================================================
+# Единый DevOps-стек: HelpDesk API + SysMonitor API + Nginx Reverse Proxy
+# Запуск: docker compose up --build -d
+# =============================================================================
+
+services:
+  helpdesk-api:
+    build:
+      context: ../helpdesk-api
+      dockerfile: Dockerfile
+    container_name: infra_helpdesk_api
+    restart: unless-stopped
+    environment:
+      HELPDESK_DB_PATH: /app/data/helpdesk.db
+      TZ: Europe/Moscow
+    volumes:
+      - helpdesk_data:/app/data
+    expose:
+      - "8000"
+    networks:
+      - infra_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  sysmonitor-api:
+    build:
+      context: ../sysmonitor-api
+      dockerfile: Dockerfile
+    container_name: infra_sysmonitor_api
+    restart: unless-stopped
+    environment:
+      SYSMONITOR_DB_PATH: /app/data/metrics.db
+      CPU_ALERT_THRESHOLD: "85"
+      RAM_ALERT_THRESHOLD: "90"
+      DISK_ALERT_THRESHOLD: "90"
+      TZ: Europe/Moscow
+    volumes:
+      - sysmonitor_data:/app/data
+    expose:
+      - "8001"
+    networks:
+      - infra_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: infra_nginx_proxy
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/index.html:/usr/share/nginx/html/index.html:ro
+    depends_on:
+      helpdesk-api:
+        condition: service_healthy
+      sysmonitor-api:
+        condition: service_healthy
+    networks:
+      - infra_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+networks:
+  infra_net:
+    driver: bridge
+    name: office_infra_bridge
+
+volumes:
+  helpdesk_data:
+    name: helpdesk_sqlite_data
+  sysmonitor_data:
+    name: sysmonitor_sqlite_data

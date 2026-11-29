@@ -1,0 +1,98 @@
+# =============================================================================
+# GitHub Actions CI workflow
+# Размещение в Git-репозитории: .github/workflows/ci.yml
+# =============================================================================
+
+name: Portfolio CI — Tests, Build & Lint
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-apis-and-server:
+    name: Python APIs (pytest) & HTTP Server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & test HelpDesk API
+        working-directory: helpdesk-api
+        run: |
+          pip install --no-cache-dir -r requirements.txt pytest httpx
+          pytest -v
+
+      - name: Install dependencies & test SysMonitor API
+        working-directory: sysmonitor-api
+        run: |
+          pip install --no-cache-dir -r requirements.txt pytest httpx
+          pytest -v
+
+      - name: Syntax check stdlib Python HTTP Server
+        working-directory: python-http-server
+        run: python -m py_compile server.py
+
+  dotnet-scanner-build:
+    name: C# .NET 10 Build (NetAdminScanner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore & Build NetAdminScanner
+        working-directory: NetAdminScanner/NetAdminScanner
+        run: |
+          dotnet restore
+          dotnet build --configuration Release --no-restore
+
+  shell-and-sql-lint:
+    name: Bash Syntax & MySQL Schema Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash scripts (bash -n & shellcheck)
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          for f in sysadmin-scripts/linux/*.sh mysql-dba-project/scripts/*.sh; do
+            echo "Checking $f"
+            bash -n "$f"
+            shellcheck -S warning "$f"
+          done
+
+      - name: Validate SQL files are non-empty and well-formed UTF-8
+        run: |
+          python3 -c '
+          import glob, pathlib
+          files = sorted(glob.glob("mysql-dba-project/*.sql"))
+          assert len(files) >= 6, f"Expected >=6 SQL files, got {len(files)}"
+          for p in files:
+              text = pathlib.Path(p).read_text(encoding="utf-8")
+              assert len(text.strip()) > 100, f"SQL file too short: {p}"
+              print(f"OK: {p} ({len(text.splitlines())} lines)")
+          '
+
+  docker-compose-validate:
+    name: Validate Docker Compose Stack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml syntax
+        working-directory: devops-stack
+        run: docker compose config -q

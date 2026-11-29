@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Infrastructure Hub — DevOps Stack</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 20px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: 1.9rem; }
+    .subtitle { color: var(--muted); font-size: 0.98rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { margin: 0; font-size: 1.15rem; }
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--muted);
+    }
+    .pill.online { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+    .pill.offline { background: rgba(239, 68, 68, 0.16); color: var(--err); }
+    .desc { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin: 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    a.btn {
+      text-decoration: none;
+      color: var(--text);
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    a.btn:hover { border-color: var(--accent); background: #0f172a; }
+    .metrics-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    pre {
+      margin: 10px 0 0;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Office Infrastructure Hub</h1>
+      <div class="subtitle">Единая точка входа Nginx Reverse Proxy &rarr; Docker Compose (HelpDesk API + SysMonitor API)</div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>HelpDesk Tickets API</h2>
+          <span id="hd-status" class="pill">Проверка...</span>
+        </div>
+        <p class="desc">REST API на FastAPI + SQLite для регистрации, маршрутизации и аудита обращений в техническую поддержку.</p>
+        <div class="links">
+          <a class="btn" href="/helpdesk/docs" target="_blank">Swagger UI</a>
+          <a class="btn" href="/helpdesk/tickets" target="_blank">GET /tickets</a>
+          <a class="btn" href="/helpdesk/health" target="_blank">Health</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>SysMonitor Telemetry API</h2>
+          <span id="sm-status" class="pill">Проверка...</span>
+        </div>
+        <p class="desc">Сервис удалённого мониторинга CPU, RAM, дисков, пороговых алертов и истории метрик контейнера/хоста.</p>
+        <div class="links">
+          <a class="btn" href="/monitor/docs" target="_blank">Swagger UI</a>
+          <a class="btn" href="/monitor/metrics" target="_blank">GET /metrics</a>
+          <a class="btn" href="/monitor/health" target="_blank">Health</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="metrics-box">
+      <strong>Живой снимок метрик (<code>GET /monitor/metrics</code>):</strong>
+      <pre id="metrics-preview">Загрузка телеметрии...</pre>
+    </section>
+  </div>
+
+  <script>
+    async function checkHealth(url, elId) {
+      const el = document.getElementById(elId);
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          el.textContent = "ONLINE";
+          el.className = "pill online";
+          return;
+        }
+      } catch (e) {}
+      el.textContent = "OFFLINE";
+      el.className = "pill offline";
+    }
+
+    async function loadMetrics() {
+      const box = document.getElementById("metrics-preview");
+      try {
+        const res = await fetch("/monitor/metrics");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        box.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        box.textContent = "Не удалось получить метрики: " + err.message;
+      }
+    }
+
+    checkHealth("/helpdesk/health", "hd-status");
+    checkHealth("/monitor/health", "sm-status");
+    loadMetrics();
+  </script>
+</body>
+</html>
