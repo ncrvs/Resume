@@ -1,0 +1,68 @@
+; =============================================================================
+; Файл прямой зоны внутреннего DNS-сервера BIND9: office.local
+; Размещение: /etc/bind/zones/db.office.local
+; Проверка синтаксиса: named-checkzone office.local /etc/bind/zones/db.office.local
+; =============================================================================
+
+$TTL    3600
+@       IN      SOA     dc01.office.local. hostmaster.office.local. (
+                        2026112901      ; Serial (YYYYMMDDNN)
+                        3600            ; Refresh (1 час)
+                        900             ; Retry (15 мин)
+                        604800          ; Expire (7 дней)
+                        300 )           ; Negative Cache TTL (5 мин)
+
+; Авторитативные серверы имён (NS)
+@       IN      NS      dc01.office.local.
+
+; -----------------------------------------------------------------------------
+; A-записи: Сетевое оборудование (VLAN 10 — Management 10.10.0.224/28)
+; -----------------------------------------------------------------------------
+gw01            IN      A       10.10.0.225
+sw01            IN      A       10.10.0.226
+ap01            IN      A       10.10.0.227
+ap02            IN      A       10.10.0.228
+
+; -----------------------------------------------------------------------------
+; A-записи: Серверная инфраструктура (VLAN 40 — Servers 10.10.0.192/27)
+; -----------------------------------------------------------------------------
+dc01            IN      A       10.10.0.194
+db01            IN      A       10.10.0.195
+app01           IN      A       10.10.0.196
+pbx01           IN      A       10.10.0.197
+vpn01           IN      A       10.10.0.198
+backup01        IN      A       10.10.0.199
+
+; Сетевые принтеры (VLAN 20 — Office статическая зона .2-.10)
+printer-floor1  IN      A       10.10.0.5
+printer-acc     IN      A       10.10.0.6
+
+; -----------------------------------------------------------------------------
+; CNAME-записи: Логические псевдонимы сервисов
+; -----------------------------------------------------------------------------
+dns             IN      CNAME   dc01.office.local.
+mysql           IN      CNAME   db01.office.local.
+helpdesk        IN      CNAME   app01.office.local.
+monitor         IN      CNAME   app01.office.local.
+api             IN      CNAME   app01.office.local.
+sip             IN      CNAME   pbx01.office.local.
+
+; -----------------------------------------------------------------------------
+; SRV-записи для автоматического обнаружения IP-телефонии (SIP UDP / TCP)
+; Формат: _service._proto.name. TTL class SRV priority weight port target
+; -----------------------------------------------------------------------------
+_sip._udp       IN      SRV     10 60 5060 pbx01.office.local.
+_sip._tcp       IN      SRV     20 40 5060 pbx01.office.local.
+
+; =============================================================================
+; Справочный фрагмент обратной зоны PTR (0.10.10.in-addr.arpa)
+; Размещение: /etc/bind/zones/db.10.10.0
+; =============================================================================
+; 194   IN      PTR     dc01.office.local.
+; 195   IN      PTR     db01.office.local.
+; 196   IN      PTR     app01.office.local.
+; 197   IN      PTR     pbx01.office.local.
+; 198   IN      PTR     vpn01.office.local.
+; 199   IN      PTR     backup01.office.local.
+; 225   IN      PTR     gw01.office.local.
+; 226   IN      PTR     sw01.office.local.
