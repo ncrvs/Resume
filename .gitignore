@@ -1,0 +1,32 @@
+# Visual Studio & .NET build artifacts
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+*.pdb
+*.dll
+*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Web
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.local
+*.log
