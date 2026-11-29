@@ -1,0 +1,24 @@
+# =============================================================================
+# Примеры расписания Cron для автоматизации задач системного администратора
+# Установка: crontab -e  (или разместить в /etc/cron.d/sysadmin-jobs)
+# Формат: МИH ЧАС ДЕНЬ МЕСЯЦ ДЕНЬ_НЕДЕЛИ КОМАНДА
+# =============================================================================
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=sysadmin@office.local
+
+# 1. Ежедневное резервное копирование конфигов /etc и веб-приложений в 02:30 ночи
+30 2 * * * /usr/local/sbin/backup_rotate.sh /etc /var/www >> /var/log/cron_backup.log 2>&1
+
+# 2. Ежедневный бэкап базы данных MySQL с ротацией (7 дней) в 03:00 ночи
+0 3 * * * DB_NAME=project_org_db RETENTION_DAYS=7 /usr/local/sbin/backup_mysql.sh >> /var/log/cron_mysql_backup.log 2>&1
+
+# 3. Еженедельная проверка восстановления бэкапа БД каждое воскресенье в 04:00
+0 4 * * 0 DB_NAME=project_org_db /usr/local/sbin/backup_mysql.sh --verify-restore >> /var/log/cron_mysql_verify.log 2>&1
+
+# 4. Проверка состояния сервера каждые 15 минут
+*/15 * * * * /usr/local/sbin/server_healthcheck.sh > /var/log/last_healthcheck.txt 2>&1
+
+# 5. Ежедневный утренний отчёт по логам Nginx и SSH brute-force в 07:45
+45 7 * * * /usr/local/sbin/log_analyzer.sh --nginx /var/log/nginx/access.log --auth /var/log/auth.log > /var/log/daily_security_report.txt 2>&1

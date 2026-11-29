@@ -1,0 +1,39 @@
+[Unit]
+Description=SysMonitor FastAPI Service (Server Telemetry API)
+Documentation=https://github.com/example/sysmonitor-api
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sysmonitor
+Group=sysmonitor
+WorkingDirectory=/opt/sysmonitor-api
+EnvironmentFile=-/etc/sysmonitor/sysmonitor.env
+
+ExecStart=/opt/sysmonitor-api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8001 --workers 2
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Автоперезапуск при падении с защитой от бесконечного цикла
+Restart=on-failure
+RestartSec=5s
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Журналирование в journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sysmonitor-api
+
+# Изоляция и hardening процесса (принцип наименьших привилегий)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/sysmonitor
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

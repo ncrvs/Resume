@@ -1,0 +1,6 @@
+FirstName,LastName,SamAccountName,Department,Title,Email
+Иван,Смирнов,i.smirnov,Accounting,Бухгалтер,i.smirnov@office.local
+Анна,Ковалёва,a.kovaleva,Engineering,Инженер-проектировщик,a.kovaleva@office.local
+Дмитрий,Орлов,d.orlov,IT,Системный администратор,d.orlov@office.local
+Елена,Морозова,e.morozova,HR,Специалист по кадрам,e.morozova@office.local
+Максим,Волков,m.volkov,Sales,Менеджер по работе с клиентами,m.volkov@office.local
