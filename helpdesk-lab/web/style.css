@@ -1,0 +1,114 @@
+*{box-sizing:border-box}
+:root{--ink:#212421;--muted:#696c66;--line:#dedfd9;--orange:#ce481d;--paper:#f7f7f3;font:14px "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+body,h1,h2{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;padding:9px 12px;border-radius:6px}
+button:disabled{opacity:.5;cursor:default}
+button:hover{background:#00000008}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #b44623;outline-offset:2px}
+svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header,.brand,.heading,nav,.tools,.search,footer,.info,.flag,.badge{display:flex;align-items:center}
+header{height:66px;background:#232721;color:white;padding:0 4vw;gap:22px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.7px;gap:9px}
+.brand b{background:#ff713d;color:#181d18;padding:6px;border-radius:8px}
+.brand svg{height:21px;width:21px;stroke-width:2}
+.division{border-left:1px solid #ffffff44;padding-left:22px;color:#d0d3cb}
+#role{margin-left:auto;color:#e3e5dc;font-size:13px}
+#role:before,.badge:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff8755;margin-right:7px}
+#login{border:1px solid #ffffff40;font-size:13px}
+#login:hover{background:#ffffff14}
+main{width:92%;margin:32px auto;max-width:1570px;display:grid;grid-template-columns:minmax(0,1.56fr) minmax(365px,1fr);gap:3vw;align-items:start}
+section,aside{min-width:0}
+.heading,footer{justify-content:space-between}
+h1{font-size:34px;letter-spacing:-1.3px;font-weight:650}
+.primary{background:var(--orange);color:white;padding:12px 17px}
+.primary:hover{background:#ad3813}
+nav{margin:18px 0 16px;gap:clamp(10px,1.8vw,33px);border-bottom:1px solid #d4d6cf;overflow:auto;scrollbar-width:thin}
+nav button{padding:12px 0;border-radius:0;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;gap:6px;font-size:13px}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--orange);font-weight:700}
+em{font:12px Consolas,monospace;background:#e8e9e3;border-radius:4px;padding:2px 5px}
+[aria-pressed=true] em{color:white;background:#32372f}
+.tools{gap:9px;margin-bottom:16px}
+input,select,textarea,.search,#refresh,footer button{border:1px solid #d6d8d1;background:white;border-radius:6px;padding:10px 12px}
+.search{flex:1;min-width:0;gap:10px;color:var(--muted)}
+.search:focus-within{border-color:var(--orange)}
+.search input{padding:0;outline:none;border:none;width:100%;color:var(--ink)}
+.tools{font-size:13px}
+#rows{background:white;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ticket{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;border-radius:0;padding:17px 19px;font-weight:400}
+.ticket+.ticket{border-top:1px solid #e8e9e3}
+.ticket[aria-pressed=true]{background:#fff0e7;box-shadow:inset 4px 0 #ea602c}
+.ticket:focus-visible{outline-offset:-3px}
+.subject,.requester{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject{font-size:16px;font-weight:600;letter-spacing:-.23px}
+.ticket time,.info,.flag,footer{color:var(--muted);font-size:12px}
+.ticket time,.flag{justify-self:end}
+.flag{gap:6px}
+.flag svg{color:var(--flag);fill:currentColor;width:14px;height:14px}
+.info{gap:14px;min-width:0}
+code{font:13px Consolas,monospace}
+.badge{white-space:nowrap;color:#41463e;font-weight:500}
+.in_progress:before{background:#4686c3}
+.resolved:before{background:#369574}
+.closed:before{background:#9da199}
+footer{padding:15px 0;gap:14px}
+#count{margin-right:auto}
+footer button{padding:2px 12px;font-size:20px}
+aside{position:sticky;top:16px}
+#empty,.empty{text-align:center;color:var(--muted);padding:50px 10px}
+#empty:has(+dialog[open]){display:none}
+dialog{background:white;border:1px solid var(--line);border-radius:11px;width:100%;color:var(--ink);padding:clamp(20px,2.1vw,36px);max-height:calc(100dvh - 32px);overflow:auto}
+dialog:not(:modal){position:relative;margin:0;max-width:none}
+dialog:not(:modal) .x{display:none}
+dialog:modal{width:min(490px,94vw);box-shadow:0 22px 65px #18201719}
+dialog::backdrop{background:#141a165c}
+.x{position:absolute;top:10px;right:10px;font-size:22px}
+h2{font-size:22px;letter-spacing:-.6px}
+dialog:has(.issue) h2{color:var(--muted);font:14px Consolas,monospace}
+form{display:grid;gap:16px;margin-top:18px;overflow-wrap:anywhere}
+form:has(.issue){grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+form>*{grid-column:1/-1}
+form:has(.issue) label:has(select){grid-column:auto}
+.issue{font-size:24px;line-height:1.23;letter-spacing:-.65px;white-space:pre-wrap}
+.metadata{display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;padding:5px 0 23px;border-bottom:1px solid var(--line)}
+.metadata span,form label{color:var(--muted);font-size:13px}
+form label{display:grid;gap:7px}
+form label>*{width:100%;font-size:14px;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+form .primary{order:1}
+form:has(.issue) .primary{background:#282e26}
+form:has(.issue) .primary:hover{background:#424a40}
+details{order:2;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+summary{font-weight:600}
+details p{font-size:13px;color:var(--muted);line-height:1.65;padding-left:16px;border-left:2px solid #e4e6de}
+#error{color:#bb381c;margin-bottom:0}
+#error:empty{display:none}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:14px 18px;border-radius:7px}
+@media(max-width:959px){
+main{display:block;max-width:760px;margin:22px auto}
+aside{position:static}
+#empty,.division{display:none}
+}
+@media(max-width:600px){
+header{gap:8px;height:58px}
+.brand{font-size:17px}
+.brand b{padding:4px}
+#role,#login{font-size:11px}
+#login{padding:8px}
+#login i{display:none}
+h1{font-size:27px}
+nav{gap:4px 16px;margin-top:10px;flex-wrap:wrap;overflow:visible}
+nav button{flex:none;padding:7px 0}
+.tools{flex-wrap:wrap}
+.search{flex-basis:100%}
+#level{flex:1}
+.ticket{padding:14px;gap:9px 5px}
+.subject{font-size:15px;white-space:normal;overflow-wrap:anywhere}
+.ticket time,.flag,.info{font-size:11px}
+.info{gap:8px}
+.info code{font-size:11px}
+.requester{display:none}
+.issue{font-size:21px}
+}

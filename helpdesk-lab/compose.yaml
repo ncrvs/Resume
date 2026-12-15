@@ -1,0 +1,42 @@
+x-postgres: &postgres
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_PASSWORD: ${ADMIN_PASSWORD:?run python lab.py init}
+    APP_PASSWORD: ${APP_PASSWORD:?}
+    POSTGRES_DB: desk
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d desk"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+  restart: unless-stopped
+
+services:
+  primary:
+    <<: *postgres
+    volumes:
+      - primary:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  recovery:
+    <<: *postgres
+    profiles: [restore]
+    volumes:
+      - recovery:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  api:
+    build: .
+    environment:
+      PGHOST: ${DESK_TARGET:-primary}
+      PGDATABASE: ${DESK_DATABASE:-desk}
+      PGPASSWORD: ${APP_PASSWORD}
+      OPERATOR_KEY: ${OPERATOR_KEY:?}
+      READER_KEY: ${READER_KEY:?}
+    ports: ["127.0.0.1:${DESK_PORT:-8180}:8000"]
+    restart: unless-stopped
+  monitor:
+    build: .
+    command: ["python", "-u", "monitor.py"]
+    restart: unless-stopped
+volumes:
+  primary:
+  recovery:

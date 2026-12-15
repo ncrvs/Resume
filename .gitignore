@@ -29,4 +29,5 @@ Thumbs.db
 # Environment & local secrets
 .env
 .env.local
+.local/
 *.log
